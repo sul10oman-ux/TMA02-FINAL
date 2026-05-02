@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="فيديو تفاعلي بأسلوب H5P — درس مراكز اللاعبين السبعة في كرة اليد">
+<title>فيديو تفاعلي — مراكز اللاعبين في كرة اليد</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap">
+
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --primary: #1d3557;
+    --primary-light: #2a4d7a;
+    --primary-dark: #112540;
+    --accent: #d4a017;
+    --accent-light: #f0c14b;
+    --red: #c1272d;
+    --green: #2c6e49;
+    --danger: #e74c3c;
+    --success: #27ae60;
+    --info: #3498db;
+    --bg: #0f1419;
+    --bg-light: #f7f9fc;
+    --card: #ffffff;
+    --text: #2c3e50;
+    --text-light: #7f8c8d;
+    --border: #e1e8ed;
+    --shadow-lg: 0 12px 40px rgba(0,0,0,0.18);
+    --shadow-md: 0 4px 18px rgba(0,0,0,0.10);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #0f1419 0%, #1d3557 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ===== MAIN WRAPPER ===== */
+  .h5p-wrapper {
+    width: 100%;
+    max-width: 1100px;
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    animation: fadeInUp 0.6s ease;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HEADER ===== */
+  .h5p-header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .h5p-header .title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .h5p-header .title-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    color: var(--primary-dark);
+  }
+  .h5p-header .meta {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .h5p-header .badge {
+    background: rgba(255,255,255,0.18);
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .h5p-header .badge.score {
+    background: var(--accent);
+    color: var(--primary-dark);
+  }
+
+  /* ===== VIDEO STAGE ===== */
+  .video-stage {
+    position: relative;
+    width: 100%;
+    background: #000;
+    aspect-ratio: 16 / 9;
+  }
+
+  /* Fallback for older browsers */
+  @supports not (aspect-ratio: 16 / 9) {
+    .video-stage::before { content: ""; display: block; padding-top: 56.25%; }
+    .video-stage > * { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  }
+
+  .video-stage video {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+    background: #000;
+  }
+
+  /* ===== CUSTOM PLAY OVERLAY ===== */
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(29,53,87,0.55), rgba(17,37,64,0.75));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    z-index: 5;
+    transition: opacity var(--transition);
+    text-align: center;
+    padding: 20px;
+  }
+  .play-overlay.hidden { opacity: 0; pointer-events: none; }
+  .play-overlay .play-btn {
+    width: 90px; height: 90px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 18px;
+    box-shadow: 0 8px 30px rgba(212,160,23,0.5);
+    transition: transform var(--transition);
+    border: 4px solid white;
+  }
+  .play-overlay:hover .play-btn { transform: scale(1.08); }
+  .play-overlay .play-btn::before {
+    content: "";
+    border-style: solid;
+    border-width: 16px 0 16px 26px;
+    border-color: transparent transparent transparent var(--primary-dark);
+    margin-right: -6px;
+  }
+  .play-overlay h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .play-overlay p {
+    font-size: 0.95rem;
+    opacity: 0.9;
+    max-width: 480px;
+  }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-area {
+    background: linear-gradient(180deg, #f7f9fc, #fff);
+    padding: 14px 22px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-track {
+    position: relative;
+    height: 10px;
+    background: #e1e8ed;
+    border-radius: 50px;
+    cursor: pointer;
+    overflow: visible;
+  }
+  .progress-fill {
+    position: absolute;
+    top: 0; right: 0;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    border-radius: 50px;
+    transition: width 0.1s linear;
+  }
+  .progress-marker {
+    position: absolute;
+    top: 50%;
+    transform: translate(50%, -50%);
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: transform var(--transition);
+    z-index: 2;
+  }
+  .progress-marker:hover { transform: translate(50%, -50%) scale(1.25); }
+  .progress-marker.answered { background: var(--success); }
+  .progress-marker.wrong { background: var(--danger); }
+  .progress-marker .marker-tooltip {
+    position: absolute;
+    bottom: 28px;
+    right: 50%;
+    transform: translateX(50%);
+    background: var(--primary-dark);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition);
+  }
+  .progress-marker:hover .marker-tooltip { opacity: 1; }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 0.82rem;
+    color: var(--text-light);
+    font-weight: 600;
+  }
+  .time-row .controls {
+    display: flex; gap: 10px;
+  }
+  .time-row button {
+    background: none;
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 0.75rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-weight: 600;
+  }
+  .time-row button:hover {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  /* ===== QUESTION OVERLAY ===== */
+  .question-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 37, 64, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+    overflow-y: auto;
+  }
+  .question-overlay.active {
+    display: flex;
+    animation: fadeIn 0.4s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .question-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 26px;
+    max-width: 700px;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border-top: 5px solid var(--accent);
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .question-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 2px dashed var(--border);
+  }
+  .question-num {
+    background: var(--primary);
+    color: white;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+  }
+  .question-meta {
+    color: var(--text-light);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .question-meta strong { color: var(--primary); }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.6;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .option-btn {
+    background: var(--bg-light);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all var(--transition);
+    text-align: right;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) {
+    background: white;
+    border-color: var(--primary);
+    transform: translateX(-4px);
+    box-shadow: var(--shadow-sm);
+  }
+  .option-btn .option-letter {
+    width: 30px; height: 30px;
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+    transition: all var(--transition);
+  }
+  .option-btn:hover:not(:disabled) .option-letter {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+  .option-btn.correct {
+    background: #e8f5e9;
+    border-color: var(--success);
+    color: var(--green);
+  }
+  .option-btn.correct .option-letter {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+  }
+  .option-btn.wrong {
+    background: #ffebee;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--danger);
+    color: white;
+    border-color: var(--danger);
+  }
+  .option-btn:disabled { cursor: not-allowed; }
+
+  .feedback-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: none;
+    line-height: 1.6;
+    border-right: 4px solid;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.3s ease; }
+  .feedback-box.correct {
+    background: #e8f5e9;
+    color: var(--green);
+    border-right-color: var(--success);
+  }
+  .feedback-box.wrong {
+    background: #ffebee;
+    color: var(--danger);
+    border-right-color: var(--danger);
+  }
+  .feedback-box .feedback-title {
+    display: block;
+    font-weight: 800;
+    margin-bottom: 4px;
+    font-size: 1rem;
+  }
+
+  .continue-btn {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+    margin-top: 14px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .continue-btn.show { display: inline-flex; }
+  .continue-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ===== DRAG & DROP CHALLENGE ===== */
+  .dnd-container {
+    background: white;
+    border-radius: var(--radius);
+    padding: 22px;
+    max-width: 980px;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    border-top: 5px solid var(--accent);
+    animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .dnd-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 14px; padding-bottom: 14px;
+    border-bottom: 2px dashed var(--border);
+  }
+  .dnd-title {
+    font-size: 1.2rem; font-weight: 800; color: var(--primary);
+  }
+  .dnd-subtitle {
+    font-size: 0.88rem; color: var(--text-light); margin-top: 2px;
+  }
+  .dnd-body {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 18px;
+    align-items: start;
+  }
+  .court-area {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    background: white;
+    border: 3px solid var(--primary-dark);
+    border-radius: 8px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .court-svg {
+    width: 100%; height: 100%; display: block;
+  }
+  .drop-zone {
+    position: absolute;
+    width: 70px; height: 70px;
+    border: 3px dashed var(--primary);
+    border-radius: 50%;
+    background: rgba(29,53,87,0.06);
+    display: flex; align-items: center; justify-content: center;
+    transform: translate(50%, -50%);
+    transition: all var(--transition);
+    font-size: 0.7rem;
+    color: var(--primary);
+    text-align: center;
+    font-weight: 700;
+    padding: 4px;
+  }
+  .drop-zone.over {
+    background: rgba(212,160,23,0.25);
+    border-color: var(--accent);
+    border-style: solid;
+    transform: translate(50%, -50%) scale(1.1);
+  }
+  .drop-zone.filled {
+    border-style: solid;
+    background: rgba(44,110,73,0.1);
+    border-color: var(--success);
+  }
+  .drop-zone.wrong {
+    background: rgba(231,76,60,0.15);
+    border-color: var(--danger);
+    border-style: solid;
+  }
+
+  .cards-tray {
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg-light);
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    max-height: 100%;
+  }
+  .cards-tray h4 {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+  .pos-card {
+    background: var(--primary);
+    color: white;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: grab;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow-sm);
+    text-align: center;
+    user-select: none;
+    touch-action: none;
+  }
+  .pos-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .pos-card.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+  }
+  .pos-card.placed {
+    background: var(--success);
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  /* Color-coded categories */
+  .pos-card[data-cat="brain"] { background: var(--primary); }
+  .pos-card[data-cat="speed"] { background: var(--red); }
+  .pos-card[data-cat="strength"] { background: var(--green); }
+
+  .dnd-actions {
+    display: flex; gap: 10px; justify-content: center;
+    margin-top: 14px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .dnd-actions button {
+    padding: 10px 22px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid;
+    transition: all var(--transition);
+  }
+  .btn-check {
+    background: var(--accent);
+    color: var(--primary-dark);
+    border-color: var(--accent);
+  }
+  .btn-check:hover { background: var(--accent-light); transform: translateY(-2px); }
+  .btn-reset {
+    background: white;
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-reset:hover { background: var(--bg-light); }
+
+  /* ===== SUMMARY SCREEN ===== */
+  .summary-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    padding: 20px;
+    z-index: 15;
+    overflow-y: auto;
+  }
+  .summary-overlay.active {
+    display: flex;
+    animation: fadeIn 0.6s ease;
+  }
+  .summary-card {
+    text-align: center;
+    max-width: 500px;
+    animation: slideUp 0.6s ease;
+  }
+  .score-circle {
+    width: 160px; height: 160px;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-circle svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+  .score-circle .ring-bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.15);
+    stroke-width: 10;
+  }
+  .score-circle .ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 10;
+    stroke-linecap: round;
+    stroke-dasharray: 440;
+    stroke-dashoffset: 440;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .score-circle .score-text {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.4rem;
+    font-weight: 900;
+  }
+  .score-circle .score-text small {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+  .summary-title {
+    font-size: 1.8rem;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .summary-msg {
+    font-size: 1rem;
+    opacity: 0.95;
+    margin-bottom: 24px;
+    line-height: 1.7;
+  }
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 14px 8px;
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(10px);
+  }
+  .stat-box .stat-num {
+    font-size: 1.5rem;
+    font-weight: 800;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .stat-box .stat-label {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    font-weight: 600;
+  }
+  .summary-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .summary-buttons button {
+    padding: 11px 22px;
+    border-radius: 50px;
+    border: 2px solid white;
+    background: transparent;
+    color: white;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .summary-buttons button.primary {
+    background: var(--accent);
+    color: var(--primary-dark);
+    border-color: var(--accent);
+  }
+  .summary-buttons button:hover {
+    background: white;
+    color: var(--primary-dark);
+    border-color: white;
+    transform: translateY(-2px);
+  }
+  .summary-buttons button.primary:hover {
+    background: var(--accent-light);
+    color: var(--primary-dark);
+  }
+
+  /* ===== FOOTER ===== */
+  .h5p-footer {
+    padding: 12px 22px;
+    background: var(--bg-light);
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .h5p-footer strong { color: var(--primary); font-weight: 700; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 880px) {
+    .dnd-body { grid-template-columns: 1fr; }
+    .cards-tray { flex-direction: row; flex-wrap: wrap; max-height: none; }
+    .cards-tray h4 { width: 100%; }
+    .pos-card { flex: 1 1 calc(50% - 6px); }
+  }
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .h5p-wrapper { border-radius: 12px; }
+    .h5p-header { padding: 12px 14px; }
+    .h5p-header .title { font-size: 0.92rem; }
+    .h5p-header .badge { font-size: 0.72rem; padding: 4px 10px; }
+    .progress-area { padding: 10px 14px; }
+    .question-card { padding: 18px; }
+    .question-text { font-size: 1rem; }
+    .option-btn { padding: 12px 14px; font-size: 0.9rem; }
+    .play-overlay h2 { font-size: 1.15rem; }
+    .play-overlay p { font-size: 0.85rem; }
+    .play-overlay .play-btn { width: 70px; height: 70px; }
+    .summary-title { font-size: 1.4rem; }
+    .summary-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box { padding: 10px 4px; }
+    .stat-box .stat-num { font-size: 1.2rem; }
+    .stat-box .stat-label { font-size: 0.7rem; }
+    .drop-zone { width: 50px; height: 50px; font-size: 0.6rem; }
+    .pos-card { font-size: 0.82rem; padding: 8px 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="h5p-wrapper" role="application" aria-label="فيديو تفاعلي عن مراكز اللاعبين في كرة اليد">
+
+  <!-- HEADER -->
+  <header class="h5p-header">
+    <div class="title">
+      <div class="title-icon">🤾</div>
+      <span>درس مراكز اللاعبين السبعة في كرة اليد</span>
+    </div>
+    <div class="meta">
+      <span class="badge"><span id="qProgress">0/5</span> سؤال</span>
+      <span class="badge score">⭐ <span id="scoreText">0</span></span>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-area">
+    <div class="progress-track" id="progressTrack" role="slider"
+         aria-label="شريط تقدّم الفيديو" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="progress-fill" id="progressFill"></div>
+      <!-- Question markers injected by JS -->
+    </div>
+    <div class="time-row">
+      <div class="controls">
+        <button id="rewindBtn" type="button" aria-label="إعادة إلى البداية">↻ من البداية</button>
+        <button id="playPauseBtn" type="button" aria-label="تشغيل/إيقاف">⏸ إيقاف</button>
+      </div>
+      <div>
+        <span id="currentTime">0:00</span> / <span id="totalTime">3:12</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO STAGE -->
+  <div class="video-stage" id="videoStage">
+
+    <video id="videoPlayer" preload="metadata" playsinline
+           aria-label="فيديو درس مراكز اللاعبين">
+      <source src="lesson.mp4" type="video/mp4">
+      عذرًا، متصفحك لا يدعم تشغيل الفيديو.
+    </video>
+
+    <!-- Initial play overlay -->
+    <div class="play-overlay" id="playOverlay" role="button" tabindex="0"
+         aria-label="ابدأ مشاهدة الدرس">
+      <div class="play-btn" aria-hidden="true"></div>
+      <h2>ابدأ رحلتك مع المراكز السبعة</h2>
+      <p>درس تفاعلي مدّته 3 دقائق و12 ثانية. سيتوقّف الفيديو تلقائياً عند 5 أسئلة + تحدٍّ ختامي بالسحب والإفلات.</p>
+    </div>
+
+    <!-- Question overlay (filled by JS) -->
+    <div class="question-overlay" id="questionOverlay"
+         role="dialog" aria-modal="true" aria-labelledby="qText"></div>
+
+    <!-- Summary overlay -->
+    <div class="summary-overlay" id="summaryOverlay" role="dialog" aria-modal="true">
+      <div class="summary-card">
+        <div class="score-circle" aria-hidden="true">
+          <svg viewBox="0 0 160 160">
+            <circle class="ring-bg" cx="80" cy="80" r="70"></circle>
+            <circle class="ring-fill" id="ringFill" cx="80" cy="80" r="70"></circle>
+          </svg>
+          <div class="score-text">
+            <span id="finalScore">0</span><small>من <span id="finalTotal">12</span></small>
+          </div>
+        </div>
+        <h2 class="summary-title" id="summaryTitle">أحسنت يا بطل!</h2>
+        <p class="summary-msg" id="summaryMsg">
+          أتقنت مراكز كرة اليد السبعة وتعرّفت على دور كل لاعب في الملعب.
+        </p>
+        <div class="summary-stats">
+          <div class="stat-box">
+            <span class="stat-num" id="statCorrect">0</span>
+            <span class="stat-label">إجابة صحيحة</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statWrong">0</span>
+            <span class="stat-label">إجابة خاطئة</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="statPercent">0%</span>
+            <span class="stat-label">نسبة الإتقان</span>
+          </div>
+        </div>
+        <div class="summary-buttons">
+          <button type="button" id="rewatchBtn">↻ أعد المشاهدة</button>
+          <button type="button" id="retryBtn" class="primary">🎯 حلّ من جديد</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="h5p-footer">
+    <span>🎓 <strong>ED 635</strong> — وحدة كرة اليد التعليمية | جامعة السلطان قابوس</span>
+    <span>أسلوب H5P تفاعلي · بصيغة 16:9 · صديق للجوّال</span>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // ===== QUESTION DATA =====
+  // Timestamps tuned to match scene transitions in the lesson video (192s total)
+  const QUESTIONS = [
+    {
+      time: 38,
+      stage: 'محطة 1 — رحلتنا اليوم',
+      question: 'كم عدد المراكز الأساسية للاعبي كرة اليد على أرض الملعب؟',
+      options: [
+        { text: '5 لاعبين', correct: false },
+        { text: '6 لاعبين', correct: false },
+        { text: '7 لاعبين', correct: true },
+        { text: '8 لاعبين', correct: false }
+      ],
+      hint: 'صحيح! كرة اليد تُعرف بـ"اللعبة السباعية": حارس + 6 لاعبين ميدانيين.',
+      wrongHint: 'ليس صحيحاً. عدد لاعبي الفريق على الأرض هو 7 (حارس مرمى + 6 ميدانيين)، ولذلك تُسمى الكرة السباعية.'
+    },
+    {
+      time: 75,
+      stage: 'محطة 2 — اكتشف الملعب',
+      question: 'ما الوظيفة الأساسية لخط 9 أمتار في ملعب كرة اليد؟',
+      options: [
+        { text: 'تنفيذ ضربات الجزاء (الـ7 أمتار)', correct: false },
+        { text: 'تنفيذ الرميات الحرة بعد الأخطاء الدفاعية', correct: true },
+        { text: 'الفصل بين شوطي المباراة', correct: false },
+        { text: 'تحديد منطقة التبديل للاعبين', correct: false }
+      ],
+      hint: 'ممتاز! خط 9 أمتار (الخط المتقطّع) هو نقطة انطلاق الرميات الحرة عند ارتكاب أخطاء دفاعية على المهاجم.',
+      wrongHint: 'الإجابة الصحيحة: من خط 9 أمتار تُنفَّذ الرميات الحرة بعد الأخطاء الدفاعية. أمّا ركلة الجزاء (السبع أمتار) فلها خط مختلف.'
+    },
+    {
+      time: 99,
+      stage: 'محطة 3 — صانع الألعاب',
+      question: 'ما المهمة الرئيسة لـ"صانع الألعاب" (عقل الفريق) في كرة اليد؟',
+      options: [
+        { text: 'إيقاف الكرات داخل المرمى', correct: false },
+        { text: 'توزيع الكرات وقرار متى نهاجم ومتى ننتظر', correct: true },
+        { text: 'الاشتباك الجسدي لفتح الطريق', correct: false },
+        { text: 'التسجيل من الزوايا الضيّقة', correct: false }
+      ],
+      hint: 'بالضبط! صانع الألعاب هو "عقل الفريق" — يتمركز في الوسط ويوزّع الكرات ويختار توقيت الهجوم.',
+      wrongHint: 'صانع الألعاب هو عقل الفريق: يقف في الوسط ويوزّع الكرات ويقرّر متى نهاجم ومتى ننتظر. باقي المهام تخص مراكز أخرى.'
+    },
+    {
+      time: 119,
+      stage: 'محطة 3 — الظهيران والجناحان',
+      question: 'أيّ المراكز يضمّ عادةً أطول لاعبي الفريق ويصوّبون من بُعد فوق رؤوس المدافعين؟',
+      options: [
+        { text: 'الجناحان الأيمن والأيسر', correct: false },
+        { text: 'لاعب الدائرة (المحارب الخفي)', correct: false },
+        { text: 'الظهيران الأيمن والأيسر', correct: true },
+        { text: 'حارس المرمى', correct: false }
+      ],
+      hint: 'تماماً! الظهيران هما أطول لاعبي الفريق، يصوّبون من بعيد فوق رؤوس المدافعين.',
+      wrongHint: 'الإجابة الصحيحة: الظهيران الأيمن والأيسر — أطول لاعبي الفريق. الجناحان أسرعهم، ولاعب الدائرة أقواهم جسدياً.'
+    },
+    {
+      time: 142,
+      stage: 'محطة 4 — حارس المرمى',
+      question: 'ما أبرز ما يميّز حارس المرمى ويجعله "الأمل الأخير" للفريق؟',
+      options: [
+        { text: 'الطول الفارع فقط دون مهارات أخرى', correct: false },
+        { text: 'فانلة مختلفة وسرعة ردة فعل خارقة', correct: true },
+        { text: 'الاشتباك الجسدي مع المدافعين', correct: false },
+        { text: 'تنفيذ الرميات الحرة بدلاً من زملائه', correct: false }
+      ],
+      hint: 'صحيح! حارس المرمى يلبس فانلة مميّزة وأهم صفاته سرعة ردّ الفعل والتمركز الذكي داخل منطقة الـ6 أمتار.',
+      wrongHint: 'الحارس يلبس فانلة مختلفة عن زملائه ويحتاج سرعة ردة فعل خارقة لصدّ التصويبات — ليس الطول وحده ما يجعله أملاً أخيراً.'
+    }
+  ];
+
+  // ===== DRAG & DROP DATA =====
+  // Drop zone positions on a 200x100 court SVG (RTL coords)
+  const DND_ZONES = [
+    { id: 'gk',  label: 'حارس المرمى',     x: 96, y: 50, cat: 'strength' },
+    { id: 'piv', label: 'لاعب الدائرة',    x: 80, y: 50, cat: 'strength' },
+    { id: 'lw',  label: 'الجناح الأيسر',    x: 75, y: 14, cat: 'speed' },
+    { id: 'rw',  label: 'الجناح الأيمن',    x: 75, y: 86, cat: 'speed' },
+    { id: 'lb',  label: 'الظهير الأيسر',    x: 60, y: 30, cat: 'speed' },
+    { id: 'rb',  label: 'الظهير الأيمن',    x: 60, y: 70, cat: 'speed' },
+    { id: 'pm',  label: 'صانع الألعاب',    x: 50, y: 50, cat: 'brain' }
+  ];
+  const DND_TIME = 158; // Trigger drag-and-drop after seeing the prompt slide
+
+  // ===== ELEMENT REFERENCES =====
+  const video = document.getElementById('videoPlayer');
+  const stage = document.getElementById('videoStage');
+  const playOverlay = document.getElementById('playOverlay');
+  const questionOverlay = document.getElementById('questionOverlay');
+  const summaryOverlay = document.getElementById('summaryOverlay');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressFill = document.getElementById('progressFill');
+  const currentTimeEl = document.getElementById('currentTime');
+  const totalTimeEl = document.getElementById('totalTime');
+  const qProgressEl = document.getElementById('qProgress');
+  const scoreTextEl = document.getElementById('scoreText');
+  const playPauseBtn = document.getElementById('playPauseBtn');
+  const rewindBtn = document.getElementById('rewindBtn');
+
+  // ===== STATE =====
+  let currentQuestion = -1;
+  let askedQuestions = new Set();
+  let dndShown = false;
+  let answeredRight = 0;
+  let answeredWrong = 0;
+  let dndScore = 0; // Out of 7
+  const TOTAL_POINTS = QUESTIONS.length + DND_ZONES.length; // 5 + 7 = 12
+
+  // ===== UTILS =====
+  function formatTime(s){
+    if (!isFinite(s)) return '0:00';
+    const m = Math.floor(s/60);
+    const sec = Math.floor(s%60);
+    return m + ':' + String(sec).padStart(2,'0');
+  }
+
+  function updateScoreUI(){
+    qProgressEl.textContent = askedQuestions.size + '/' + QUESTIONS.length;
+    scoreTextEl.textContent = answeredRight + dndScore;
+  }
+
+  // ===== PROGRESS MARKERS =====
+  function placeMarkers(duration){
+    if (!duration) return;
+    QUESTIONS.forEach((q, idx) => {
+      const m = document.createElement('div');
+      m.className = 'progress-marker';
+      m.style.right = ((q.time / duration) * 100) + '%';
+      m.dataset.idx = idx;
+      m.setAttribute('role', 'button');
+      m.setAttribute('aria-label', 'القفز إلى السؤال ' + (idx + 1));
+      m.innerHTML = '<span class="marker-tooltip">سؤال ' + (idx+1) + ' · ' + formatTime(q.time) + '</span>';
+      m.addEventListener('click', e => {
+        e.stopPropagation();
+        video.currentTime = q.time;
+      });
+      progressTrack.appendChild(m);
+    });
+    // DnD marker
+    const md = document.createElement('div');
+    md.className = 'progress-marker';
+    md.style.right = ((DND_TIME / duration) * 100) + '%';
+    md.style.background = 'var(--accent)';
+    md.setAttribute('role', 'button');
+    md.innerHTML = '<span class="marker-tooltip">🎯 تحدّي السحب</span>';
+    md.addEventListener('click', e => {
+      e.stopPropagation();
+      video.currentTime = DND_TIME;
+    });
+    md.id = 'dndMarker';
+    progressTrack.appendChild(md);
+  }
+
+  // ===== QUESTION RENDERING =====
+  function showQuestion(idx){
+    if (askedQuestions.has(idx)) return;
+    const q = QUESTIONS[idx];
+    currentQuestion = idx;
+    askedQuestions.add(idx);
+    video.pause();
+
+    questionOverlay.innerHTML = `
+      <div class="question-card" role="document">
+        <div class="question-header">
+          <div class="question-num">${idx+1}</div>
+          <div>
+            <div class="question-meta"><strong>${q.stage}</strong></div>
+            <div class="question-meta">السؤال ${idx+1} من ${QUESTIONS.length} · الزمن ${formatTime(q.time)}</div>
+          </div>
+        </div>
+        <div class="question-text" id="qText">${q.question}</div>
+        <div class="options-list" id="optList"></div>
+        <div class="feedback-box" id="feedback"></div>
+        <button class="continue-btn" id="continueBtn" type="button">
+          متابعة الفيديو ▶
+        </button>
+      </div>
+    `;
+
+    const optList = document.getElementById('optList');
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-btn';
+      btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt.text}</span>`;
+      btn.addEventListener('click', () => answerQuestion(idx, i, btn));
+      optList.appendChild(btn);
+    });
+
+    questionOverlay.classList.add('active');
+  }
+
+  function answerQuestion(qIdx, optIdx, btn){
+    const q = QUESTIONS[qIdx];
+    const opts = document.querySelectorAll('.option-btn');
+    const fb = document.getElementById('feedback');
+    const continueBtn = document.getElementById('continueBtn');
+
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (q.options[i].correct) b.classList.add('correct');
+      else if (i === optIdx) b.classList.add('wrong');
+    });
+
+    if (q.options[optIdx].correct){
+      answeredRight++;
+      fb.className = 'feedback-box correct show';
+      fb.innerHTML = '<span class="feedback-title">✓ إجابة صحيحة!</span>' + q.hint;
+      // Mark progress marker green
+      const marker = progressTrack.querySelectorAll('.progress-marker')[qIdx];
+      if (marker) marker.classList.add('answered');
+    } else {
+      answeredWrong++;
+      fb.className = 'feedback-box wrong show';
+      fb.innerHTML = '<span class="feedback-title">✗ إجابة غير صحيحة</span>' + q.wrongHint;
+      const marker = progressTrack.querySelectorAll('.progress-marker')[qIdx];
+      if (marker) marker.classList.add('wrong');
+    }
+
+    continueBtn.classList.add('show');
+    continueBtn.addEventListener('click', () => {
+      questionOverlay.classList.remove('active');
+      video.play().catch(()=>{});
+    });
+
+    updateScoreUI();
+  }
+
+  // ===== DRAG & DROP CHALLENGE =====
+  function showDnD(){
+    if (dndShown) return;
+    dndShown = true;
+    video.pause();
+
+    // Build content
+    questionOverlay.innerHTML = `
+      <div class="dnd-container">
+        <div class="dnd-header">
+          <div class="question-num" style="background:var(--accent);color:var(--primary-dark)">🎯</div>
+          <div>
+            <div class="dnd-title">جاء دورك يا بطل! — اسحب وأفلت</div>
+            <div class="dnd-subtitle">اسحب كل بطاقة مركز إلى موقعها الصحيح على نصف ملعبنا (الشمال).</div>
+          </div>
+        </div>
+
+        <div class="dnd-body">
+          <div class="court-area" id="courtArea">
+            <svg class="court-svg" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Court outline -->
+              <rect x="2" y="2" width="196" height="96" fill="none" stroke="#1d3557" stroke-width="0.6"/>
+              <line x1="100" y1="2" x2="100" y2="98" stroke="#1d3557" stroke-width="0.6"/>
+              <!-- Left half (where players go) -->
+              <path d="M 2 26 Q 26 50 2 74" fill="none" stroke="#1d3557" stroke-width="0.5"/>
+              <path d="M 2 16 Q 36 50 2 84" fill="none" stroke="#1d3557" stroke-width="0.4" stroke-dasharray="2,1.2"/>
+              <!-- Right half (mirror, lighter) -->
+              <path d="M 198 26 Q 174 50 198 74" fill="none" stroke="#1d3557" stroke-width="0.5" opacity="0.4"/>
+              <path d="M 198 16 Q 164 50 198 84" fill="none" stroke="#1d3557" stroke-width="0.4" stroke-dasharray="2,1.2" opacity="0.4"/>
+              <!-- Goal -->
+              <rect x="0" y="44" width="3" height="12" fill="none" stroke="#1d3557" stroke-width="0.5"/>
+              <rect x="197" y="44" width="3" height="12" fill="none" stroke="#1d3557" stroke-width="0.5" opacity="0.4"/>
+            </svg>
+          </div>
+
+          <div class="cards-tray" id="cardsTray">
+            <h4>🃏 بطاقات المراكز:</h4>
+          </div>
+        </div>
+
+        <div class="dnd-actions">
+          <button type="button" class="btn-reset" id="dndResetBtn">↻ إعادة الترتيب</button>
+          <button type="button" class="btn-check" id="dndCheckBtn">✓ تحقّق من إجاباتي</button>
+        </div>
+      </div>
+    `;
+    questionOverlay.classList.add('active');
+
+    // Place drop zones
+    const courtArea = document.getElementById('courtArea');
+    DND_ZONES.forEach(z => {
+      const dz = document.createElement('div');
+      dz.className = 'drop-zone';
+      dz.dataset.id = z.id;
+      // RTL: right offset = 100 - x for percent
+      dz.style.right = z.x + '%';
+      dz.style.top = z.y + '%';
+      dz.textContent = '?';
+      courtArea.appendChild(dz);
+    });
+
+    // Build draggable cards (shuffled)
+    const tray = document.getElementById('cardsTray');
+    const shuffled = [...DND_ZONES].sort(() => Math.random() - 0.5);
+    shuffled.forEach(z => {
+      const c = document.createElement('div');
+      c.className = 'pos-card';
+      c.dataset.id = z.id;
+      c.dataset.cat = z.cat;
+      c.draggable = true;
+      c.textContent = z.label;
+      c.setAttribute('role', 'button');
+      c.setAttribute('tabindex', '0');
+      c.setAttribute('aria-label', 'اسحب البطاقة: ' + z.label);
+      tray.appendChild(c);
+    });
+
+    setupDnD();
+
+    document.getElementById('dndCheckBtn').addEventListener('click', checkDnD);
+    document.getElementById('dndResetBtn').addEventListener('click', resetDnD);
+  }
+
+  function setupDnD(){
+    const cards = document.querySelectorAll('.pos-card');
+    const zones = document.querySelectorAll('.drop-zone');
+    let dragged = null;
+    let touchClone = null;
+    let activeZone = null;
+
+    // ----- Mouse / Desktop -----
+    cards.forEach(c => {
+      c.addEventListener('dragstart', e => {
+        dragged = c;
+        c.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', c.dataset.id);
+      });
+      c.addEventListener('dragend', () => {
+        c.classList.remove('dragging');
+        zones.forEach(z => z.classList.remove('over'));
+      });
+
+      // Touch fallback
+      c.addEventListener('touchstart', e => {
+        if (c.classList.contains('placed')) return;
+        dragged = c;
+        const touch = e.touches[0];
+        touchClone = c.cloneNode(true);
+        touchClone.style.position = 'fixed';
+        touchClone.style.zIndex = '9999';
+        touchClone.style.pointerEvents = 'none';
+        touchClone.style.opacity = '0.85';
+        touchClone.style.width = c.offsetWidth + 'px';
+        touchClone.style.left = (touch.clientX - c.offsetWidth/2) + 'px';
+        touchClone.style.top = (touch.clientY - c.offsetHeight/2) + 'px';
+        document.body.appendChild(touchClone);
+        c.classList.add('dragging');
+      }, { passive: true });
+
+      c.addEventListener('touchmove', e => {
+        if (!touchClone) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        touchClone.style.left = (touch.clientX - touchClone.offsetWidth/2) + 'px';
+        touchClone.style.top = (touch.clientY - touchClone.offsetHeight/2) + 'px';
+        // Find zone under finger
+        zones.forEach(z => z.classList.remove('over'));
+        const el = document.elementFromPoint(touch.clientX, touch.clientY);
+        const zone = el && el.closest('.drop-zone');
+        if (zone) { zone.classList.add('over'); activeZone = zone; }
+        else activeZone = null;
+      }, { passive: false });
+
+      c.addEventListener('touchend', () => {
+        if (touchClone) { touchClone.remove(); touchClone = null; }
+        c.classList.remove('dragging');
+        if (activeZone && dragged) {
+          dropOnZone(activeZone, dragged);
+        }
+        zones.forEach(z => z.classList.remove('over'));
+        dragged = null; activeZone = null;
+      });
+    });
+
+    zones.forEach(z => {
+      z.addEventListener('dragover', e => {
+        e.preventDefault();
+        z.classList.add('over');
+      });
+      z.addEventListener('dragleave', () => z.classList.remove('over'));
+      z.addEventListener('drop', e => {
+        e.preventDefault();
+        z.classList.remove('over');
+        if (dragged) dropOnZone(z, dragged);
+      });
+    });
+  }
+
+  function dropOnZone(zone, card){
+    if (zone.dataset.placedCard) return; // already filled
+    if (card.classList.contains('placed')) return;
+    zone.dataset.placedCard = card.dataset.id;
+    zone.textContent = card.textContent;
+    zone.classList.add('filled');
+    card.classList.add('placed');
+    card.draggable = false;
+  }
+
+  function checkDnD(){
+    const zones = document.querySelectorAll('.drop-zone');
+    let correct = 0;
+    zones.forEach(z => {
+      if (z.dataset.placedCard === z.dataset.id) {
+        z.classList.add('filled');
+        z.classList.remove('wrong');
+        correct++;
+      } else if (z.dataset.placedCard) {
+        z.classList.add('wrong');
+        z.classList.remove('filled');
+      }
+    });
+    dndScore = correct;
+    updateScoreUI();
+    // Update DnD marker color
+    const marker = document.getElementById('dndMarker');
+    if (marker) {
+      if (correct === DND_ZONES.length) marker.classList.add('answered');
+      else if (correct > 0) marker.style.background = 'linear-gradient(45deg, var(--success) 50%, var(--accent) 50%)';
+      else marker.classList.add('wrong');
+    }
+
+    // Show result + continue
+    const actions = document.querySelector('.dnd-actions');
+    let resultDiv = document.getElementById('dndResult');
+    if (!resultDiv){
+      resultDiv = document.createElement('div');
+      resultDiv.id = 'dndResult';
+      resultDiv.style.cssText = 'flex:1 1 100%; text-align:center; padding:14px; border-radius:10px; font-weight:700;';
+      actions.parentNode.insertBefore(resultDiv, actions);
+    }
+    if (correct === DND_ZONES.length){
+      resultDiv.style.cssText += 'background:#e8f5e9;color:#2c6e49;';
+      resultDiv.innerHTML = '🏆 رائع! وضعت المراكز السبعة جميعها في أماكنها الصحيحة.';
+    } else {
+      resultDiv.style.cssText += 'background:#fff3cd;color:#856404;';
+      resultDiv.innerHTML = `📊 وضعت ${correct} من ${DND_ZONES.length} مراكز بشكل صحيح. حاول إعادة ترتيب البقية!`;
+    }
+
+    // Replace check with continue
+    const checkBtn = document.getElementById('dndCheckBtn');
+    checkBtn.textContent = '▶ متابعة الفيديو';
+    checkBtn.style.background = 'var(--primary)';
+    checkBtn.style.color = 'white';
+    checkBtn.style.borderColor = 'var(--primary)';
+    checkBtn.onclick = () => {
+      questionOverlay.classList.remove('active');
+      video.play().catch(()=>{});
+    };
+  }
+
+  function resetDnD(){
+    document.querySelectorAll('.drop-zone').forEach(z => {
+      z.textContent = '?';
+      z.classList.remove('filled', 'wrong');
+      delete z.dataset.placedCard;
+    });
+    document.querySelectorAll('.pos-card').forEach(c => {
+      c.classList.remove('placed');
+      c.draggable = true;
+    });
+    const r = document.getElementById('dndResult');
+    if (r) r.remove();
+  }
+
+  // ===== TIME TRACKING (POLL EVERY 250ms) =====
+  let lastCheckedTime = -1;
+  function tick(){
+    if (video.paused || video.ended) return;
+    const t = video.currentTime;
+    const d = video.duration || 192;
+
+    // Update progress bar
+    progressFill.style.width = ((t / d) * 100) + '%';
+    progressTrack.setAttribute('aria-valuenow', Math.round((t/d)*100));
+    currentTimeEl.textContent = formatTime(t);
+
+    // Check questions
+    QUESTIONS.forEach((q, i) => {
+      if (!askedQuestions.has(i) && t >= q.time && lastCheckedTime < q.time) {
+        showQuestion(i);
+      }
+    });
+
+    // Check DnD trigger
+    if (!dndShown && t >= DND_TIME && lastCheckedTime < DND_TIME) {
+      showDnD();
+    }
+
+    lastCheckedTime = t;
+  }
+  setInterval(tick, 250);
+
+  // ===== EVENT LISTENERS =====
+  video.addEventListener('loadedmetadata', () => {
+    totalTimeEl.textContent = formatTime(video.duration);
+    placeMarkers(video.duration);
+  });
+
+  video.addEventListener('ended', () => {
+    showSummary();
+  });
+
+  video.addEventListener('play', () => {
+    playPauseBtn.textContent = '⏸ إيقاف';
+    playOverlay.classList.add('hidden');
+  });
+  video.addEventListener('pause', () => {
+    if (!video.ended) playPauseBtn.textContent = '▶ تشغيل';
+  });
+
+  // Initial click to play
+  function startPlay(){
+    playOverlay.classList.add('hidden');
+    video.play().catch(err => {
+      console.warn('Autoplay blocked:', err);
+      playOverlay.classList.remove('hidden');
+    });
+  }
+  playOverlay.addEventListener('click', startPlay);
+  playOverlay.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startPlay(); }
+  });
+
+  playPauseBtn.addEventListener('click', () => {
+    if (video.paused) video.play(); else video.pause();
+  });
+
+  rewindBtn.addEventListener('click', () => {
+    video.currentTime = 0;
+    video.play().catch(()=>{});
+  });
+
+  // Click on progress to seek
+  progressTrack.addEventListener('click', (e) => {
+    if (e.target.classList.contains('progress-marker') ||
+        e.target.closest('.progress-marker')) return;
+    const rect = progressTrack.getBoundingClientRect();
+    // RTL: from right edge
+    const offset = rect.right - e.clientX;
+    const ratio = offset / rect.width;
+    video.currentTime = Math.max(0, Math.min(1, ratio)) * (video.duration || 192);
+  });
+
+  // ESC closes overlays (only after answering)
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const continueBtn = document.getElementById('continueBtn');
+      if (continueBtn && continueBtn.classList.contains('show')) continueBtn.click();
+    }
+  });
+
+  // ===== SUMMARY =====
+  function showSummary(){
+    summaryOverlay.classList.add('active');
+    const total = TOTAL_POINTS;
+    const earned = answeredRight + dndScore;
+    const pct = Math.round((earned / total) * 100);
+
+    document.getElementById('finalScore').textContent = earned;
+    document.getElementById('finalTotal').textContent = total;
+    document.getElementById('statCorrect').textContent = answeredRight + ' + ' + dndScore;
+    document.getElementById('statWrong').textContent = answeredWrong + (DND_ZONES.length - dndScore);
+    document.getElementById('statPercent').textContent = pct + '%';
+
+    // Animate ring
+    const ring = document.getElementById('ringFill');
+    const circumference = 2 * Math.PI * 70;
+    setTimeout(() => {
+      ring.style.strokeDashoffset = circumference - (pct/100 * circumference);
+    }, 200);
+
+    // Customize message
+    let title, msg;
+    if (pct === 100) {
+      title = '🏆 بطلٌ مكتمل!';
+      msg = 'أتقنت الدرس بنسبة 100%! أنت الآن تعرف كل مركز ومهمّته في كرة اليد.';
+    } else if (pct >= 75) {
+      title = '⭐ أحسنت يا بطل!';
+      msg = 'أداء ممتاز! بقيت تفاصيل بسيطة لتصبح خبيرًا في مراكز كرة اليد.';
+    } else if (pct >= 50) {
+      title = '👍 خطوة جيدة في الطريق';
+      msg = 'لديك أساس جيد. ننصح بإعادة المشاهدة للتأكيد على المراكز التي فاتتك.';
+    } else {
+      title = '🔄 لنبدأ من جديد';
+      msg = 'لا بأس — التعلّم رحلة. أعد مشاهدة الفيديو وركّز على دور كل مركز.';
+    }
+    document.getElementById('summaryTitle').textContent = title;
+    document.getElementById('summaryMsg').textContent = msg;
+  }
+
+  // Rewatch / Retry
+  document.getElementById('rewatchBtn').addEventListener('click', () => {
+    summaryOverlay.classList.remove('active');
+    resetAll();
+    video.currentTime = 0;
+    video.play().catch(()=>{});
+  });
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    summaryOverlay.classList.remove('active');
+    resetAll();
+    video.currentTime = 0;
+    video.play().catch(()=>{});
+  });
+
+  function resetAll(){
+    askedQuestions.clear();
+    dndShown = false;
+    answeredRight = 0;
+    answeredWrong = 0;
+    dndScore = 0;
+    lastCheckedTime = -1;
+    updateScoreUI();
+    document.querySelectorAll('.progress-marker').forEach(m => {
+      m.classList.remove('answered','wrong');
+      if (m.id === 'dndMarker') m.style.background = 'var(--accent)';
+    });
+  }
+
+  // ===== INIT =====
+  updateScoreUI();
+})();
+</script>
+
+</body>
+</html>
